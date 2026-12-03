@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Raymon E-Nine — Yamaha &amp; JBD BMS</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: rgba(26, 26, 30, 0.92);
+      --card-elevated: #1C1C20;
+      --border: rgba(255, 255, 255, 0.085);
+      --accent: #FF7A18;
+      --accent-amber: #FF9F0A;
+      --green: #30D158;
+      --blue: #0A84FF;
+      --red: #FF453A;
+      --text: #F5F5F7;
+      --muted: #8E8E93;
+      --subtle: #636366;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-container {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 14px 16px 106px 16px;
+    }
+
+    /* =========================================================
+       START / BATTERY SELECTION SCREEN
+       ========================================================= */
+    .connect-screen {
+      min-height: 100vh;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 20px 18px 28px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .connect-hero {
+      background: radial-gradient(120% 95% at 50% 35%, rgba(255, 122, 24, 0.16) 0%, rgba(28, 28, 32, 0.94) 62%, rgba(16, 16, 18, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 28px;
+      padding: 18px 18px 14px 18px;
+      text-align: center;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .connect-hero img {
+      width: 100%;
+      max-height: 158px;
+      object-fit: contain;
+      display: block;
+      margin: 8px auto 4px auto;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.75));
+    }
+
+    .saved-bms-card {
+      background: linear-gradient(135deg, rgba(255, 122, 24, 0.18) 0%, rgba(28, 28, 32, 0.95) 100%);
+      border: 1px solid rgba(255, 122, 24, 0.45);
+      border-radius: 22px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .scan-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+      margin-bottom: 14px;
+    }
+
+    .device-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .device-row:active {
+      transform: scale(0.985);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .device-row.bms-candidate {
+      border-color: rgba(255, 122, 24, 0.48);
+      background: rgba(255, 122, 24, 0.09);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      display: inline-block;
+      animation: pulseDot 1.4s infinite ease-in-out;
+    }
+
+    /* =========================================================
+       CARDS & BENTO TELEMETRY TILES
+       ========================================================= */
+    .ios-card {
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-card {
+      background:
+        radial-gradient(95% 70% at 50% 42%, rgba(255, 122, 24, 0.15) 0%, rgba(34, 34, 38, 0.92) 55%, rgba(17, 17, 20, 0.99) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.095);
+      border-radius: 28px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .bike-stage {
+      position: relative;
+      width: 100%;
+      padding: 6px 14px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bike-stage::after {
+      content: "";
+      width: 78%;
+      height: 14px;
+      margin-top: -8px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 75%);
+      pointer-events: none;
+    }
+
+    .bike-hero-img {
+      width: 100%;
+      max-height: 206px;
+      object-fit: contain;
+      display: block;
+      z-index: 2;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.7));
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .bento-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 128px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .bento-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.79rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .bento-value {
+      font-size: 1.92rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      line-height: 1.08;
+      margin: 8px 0 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bento-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Status Chip */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(44, 44, 48, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #E5E5EA;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .status-chip.connected {
+      background: rgba(48, 209, 88, 0.15);
+      border-color: rgba(48, 209, 88, 0.42);
+      color: #30D158;
+    }
+
+    .status-chip.preview {
+      background: rgba(255, 159, 10, 0.15);
+      border-color: rgba(255, 159, 10, 0.42);
+      color: #FF9F0A;
+    }
+
+    /* Yamaha 4-Mode Segmented Control (ECO+, ECO, Standard, High) */
+    .yamaha-segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(118, 118, 128, 0.22);
+      padding: 3px;
+      border-radius: 13px;
+      gap: 3px;
+    }
+
+    .yamaha-seg-btn {
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #AEAEB2;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .yamaha-seg-btn.active {
+      background: linear-gradient(180deg, #FF872C 0%, #FF6B14 100%);
+      color: #000000;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(255, 122, 24, 0.35);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(180deg, #FF8A2B 0%, #FF6B14 100%);
+      color: #000000;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      opacity: 0.9;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #E5E5EA;
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    /* 1-10 Cell Equalizer Chart */
+    .equalizer-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 7px;
+      height: 116px;
+      align-items: end;
+      padding: 12px 4px 0 4px;
+    }
+
+    .eq-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .eq-track {
+      width: 100%;
+      height: 86px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .eq-fill {
+      width: 100%;
+      border-radius: 6px;
+      transition: height 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .eq-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clean Cell List Row (1 - 10) */
+    .cell-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .cell-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .cell-num-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Floating Bottom Tab Bar */
+    .bottom-tab-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 428px;
+      background: rgba(26, 26, 30, 0.86);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 90;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+    }
+
+    .bottom-tab-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 8px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .bottom-tab-item.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+
+    .bottom-tab-item.active svg {
+      stroke: var(--accent);
+    }
+
+    /* Modals & Fullscreen Service Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 420px;
+      background: #1C1C20;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.82);
+    }
+
+    .service-overlay {
+      position: fixed;
+      inset: 0;
+      background: #08080A;
+      z-index: 250;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .service-overlay.open {
+      display: flex;
+    }
+
+    .service-container {
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 16px 42px 16px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kv-box {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+
+    .kv-label {
+      font-size: 0.71rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .kv-val {
+      font-size: 0.9rem;
+      color: #FFFFFF;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .param-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .param-row:last-child {
+      border-bottom: none;
+    }
+
+    .param-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-width: 118px;
+      justify-content: flex-end;
+    }
+
+    .param-input {
+      width: 68px;
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .param-unit {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .dark-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .dark-input:focus {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       SCREEN 0: AKKU AUSWAHL & AUTO-CONNECT BEIM APP-START
+       ========================================================= -->
+  <div id="connectScreen" class="connect-screen">
+    <div>
+      <!-- Top Bike Showcase Header -->
+      <div class="connect-hero">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div style="text-align:left;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:1.28rem; font-weight:800; letter-spacing:-0.025em; color:#FFFFFF;">Raymon E-Nine</span>
+              <span style="font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:6px; background:rgba(255,122,24,0.2); color:#FF7A18;">36V · 400Wh</span>
+            </div>
+            <div style="font-size:0.76rem; color:#AEAEB2; margin-top:2px;">Yamaha PW-SE · JBD Smart BMS</div>
+          </div>
+          <span style="font-size:0.72rem; font-weight:600; color:#8E8E93; background:rgba(255,255,255,0.06); padding:4px 10px; border-radius:999px;">TrailRay 9.0</span>
+        </div>
+
+        <img src="bike_hero.webp" alt="Raymon E-Nine TrailRay 9.0" />
+      </div>
+
+      <!-- CONNECTING & PARAMETER LOADING PROGRESS CARD -->
+      <div id="connectingProgressCard" class="saved-bms-card" style="display:none;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <span class="pulse-dot"></span>
+          <div style="font-size:0.95rem; font-weight:700; color:#FFFFFF;" id="connectingTitleText">Verbinde mit Yamaha Akku...</div>
+        </div>
+        <div style="font-size:0.78rem; color:#D1D1D6; margin-bottom:12px;" id="connectingStepText">
+          Bluetooth LE Verbindung wird aufgebaut &amp; BMS-Parameter werden geladen...
+        </div>
+        <div style="height:6px; background:rgba(255,255,255,0.1); border-radius:999px; overflow:hidden;">
+          <div id="connectingProgressBar" style="height:100%; width:35%; background:linear-gradient(90deg, #FF7A18, #30D158); border-radius:999px; transition:width 0.3s ease;"></div>
+        </div>
+        <div style="margin-top:12px; text-align:right;">
+          <button class="btn-ghost" style="padding:7px 13px; font-size:0.76rem;" onclick="cancelConnectingAttempt()">Abbrechen</button>
+        </div>
+      </div>
+
+      <!-- SAVED BATTERY AUTO-CONNECT CARD -->
+      <div id="savedBatteryCard" class="saved-bms-card" style="display:none;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:7px;">
+            <span class="pulse-dot" id="autoConnDot"></span>
+            <span style="font-size:0.74rem; font-weight:700; color:#FF9F0A; text-transform:uppercase; letter-spacing:0.04em;" id="autoConnBadgeText">Auto-Connect aktiv</span>
+          </div>
+          <button onclick="forgetSavedBattery()" style="background:transparent; border:none; color:#8E8E93; font-size:0.74rem; font-weight:600; cursor:pointer; padding:2px 4px;">
+            Vergessen
+          </button>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div id="savedBatteryName" style="font-size:1.02rem; font-weight:700; color:#FFFFFF;">Yamaha Akku</div>
+            <div id="savedBatteryMac" class="tabular-nums" style="font-size:0.76rem; color:#AEAEB2; margin-top:2px;">Suche in Reichweite...</div>
+          </div>
+          <button class="btn-primary" style="padding:9px 15px; font-size:0.8rem;" onclick="connectSavedBatteryNow()">
+            Verbinden
+          </button>
+        </div>
+      </div>
+
+      <!-- DISCOVERED BATTERIES LIST -->
+      <div class="scan-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <div>
+            <div style="font-size:0.96rem; font-weight:700; color:#FFFFFF;">Akku auswählen</div>
+            <div id="scanStatusSubtext" style="font-size:0.75rem; color:#8E8E93; margin-top:2px;">Suche nach Yamaha Akku / JBD BMS...</div>
+          </div>
+          <button class="btn-ghost" style="padding:7px 12px; font-size:0.76rem;" onclick="startBleScanFromStart()">
+            Neu suchen
+          </button>
+        </div>
+
+        <div id="startDeviceList" style="display:flex; flex-direction:column; gap:8px; flex:1; overflow-y:auto; max-height:250px;"></div>
+      </div>
+    </div>
+
+    <!-- CONTINUE WITHOUT CONNECTION -->
+    <div style="padding-top:4px;">
+      <button class="btn-ghost" style="width:100%; padding:13px; color:#AEAEB2; font-size:0.84rem;" onclick="continueWithoutConnection()">
+        Ohne Verbindung fortfahren
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN APPLICATION VIEW (DASHBOARD / ZELLEN / BMS SYSTEM)
+       ========================================================= -->
+  <div id="mainAppView" style="display:none;">
+    <div class="app-container">
+
+      <!-- TOP HEADER -->
+      <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; padding:2px 2px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <h1 style="margin:0; font-size:1.36rem; font-weight:800; letter-spacing:-0.025em; color:#FFFFFF;">Raymon E-Nine</h1>
+            <span style="font-size:0.73rem; font-weight:700; padding:2px 8px; border-radius:6px; background:rgba(255, 122, 24, 0.18); color:#FF7A18;">36V</span>
+          </div>
+          <div style="font-size:0.77rem; color:#8E8E93; font-weight:500; margin-top:2px;">
+            Yamaha PW-SE · JBD Smart BMS
+          </div>
+        </div>
+
+        <button id="headerConnChip" class="status-chip" onclick="openConnectionQuickModal()">
+          <span id="headerConnDot" style="width:7px; height:7px; border-radius:999px; background:#30D158;"></span>
+          <span id="headerConnLabel">Yamaha Akku</span>
+        </button>
+      </header>
+
+      <!-- =========================================================
+           TAB 1: DASHBOARD (ORIGINAL BIKE + YAMAHA RANGE + 4 KACHELN)
+           ========================================================= -->
+      <div id="tabCockpit">
+
+        <!-- UPPER THIRD: ORIGINAL RAYMON BIKE + YAMAHA PW-SE RANGE -->
+        <div class="hero-card">
+          <!-- Subtle Stage Top Bar -->
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 18px 2px 18px;">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span id="stageStatusDot" style="width:8px; height:8px; border-radius:999px; background:#30D158;"></span>
+              <span id="stageStatusText" style="font-size:0.78rem; font-weight:600; color:#D1D1D6;">Yamaha Akku aktiv</span>
+            </div>
+            <div class="tabular-nums" style="background:rgba(0,0,0,0.42); border:1px solid rgba(255,255,255,0.1); padding:4px 11px; border-radius:999px; font-size:0.77rem; font-weight:700; color:#FFFFFF;">
+              <span id="stageHeroSoc" style="color:#30D158;">100 %</span>
+              <span style="color:rgba(255,255,255,0.22); margin:0 5px;">·</span>
+              <span id="stageHeroWh" style="color:#FF9F0A;">400 Wh</span>
+            </div>
+          </div>
+
+          <!-- Original Raymon E-Nine TrailRay 9.0 Cutout Photo -->
+          <div class="bike-stage">
+            <img class="bike-hero-img" src="bike_hero.webp" alt="Raymon E-Nine TrailRay 9.0" />
+          </div>
+
+          <!-- Yamaha PW-SE (400Wh) Range Calculator based on Battery % -->
+          <div style="background:rgba(14, 14, 16, 0.88); border-top:1px solid rgba(255, 255, 255, 0.075); padding:14px 18px 16px 18px;">
+            <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:12px;">
+              <div>
+                <div style="font-size:0.75rem; font-weight:600; color:#8E8E93;">Geschätzte Reichweite (PW-SE · 400 Wh)</div>
+                <div style="display:flex; align-items:baseline; gap:6px; margin-top:3px;">
+                  <span id="yamahaRangeKm" class="tabular-nums" style="font-size:2.35rem; font-weight:800; letter-spacing:-0.035em; color:#FFFFFF; line-height:1;">55,0</span>
+                  <span style="font-size:0.95rem; font-weight:700; color:#FF7A18;">km</span>
+                </div>
+              </div>
+
+              <div style="text-align:right;">
+                <div id="yamahaAssistBadge" style="display:inline-block; font-size:0.72rem; font-weight:700; padding:3px 9px; border-radius:8px; background:rgba(255,122,24,0.16); color:#FF9F0A;">
+                  190 % Support
+                </div>
+                <div id="yamahaWhKmSub" class="tabular-nums" style="font-size:0.74rem; color:#8E8E93; font-weight:500; margin-top:4px;">
+                  Ø 7,3 Wh/km · Max 55 km
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Official Yamaha PW-SE Assist Modes -->
+            <div class="yamaha-segmented">
+              <button class="yamaha-seg-btn" id="ymBtnECO_PLUS" onclick="setYamahaMode('ECO_PLUS')">ECO+</button>
+              <button class="yamaha-seg-btn" id="ymBtnECO" onclick="setYamahaMode('ECO')">ECO</button>
+              <button class="yamaha-seg-btn active" id="ymBtnSTD" onclick="setYamahaMode('STD')">Standard</button>
+              <button class="yamaha-seg-btn" id="ymBtnHIGH" onclick="setYamahaMode('HIGH')">High</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2x2 TELEMETRY BENTO GRID -->
+        <div class="bento-grid">
+          <!-- 1. Ladestand in % + klein darunter Ah -->
+          <div class="bento-tile">
+            <div class="bento-header">
+              <span>Ladestand</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.2"><rect x="2" y="7" width="16" height="10" rx="2.5"/><line x1="21" y1="10" x2="21" y2="14"/></svg>
+            </div>
+            <div>
+              <div class="bento-value" id="cardLevelValue">100 %</div>
+              <div style="height:5px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden; margin:6px 0;">
+                <div id="cardLevelBar" style="height:100%; width:100%; background:#30D158; border-radius:999px; transition:width 0.3s ease;"></div>
+              </div>
+              <div class="bento-sub tabular-nums" id="cardLevelSub">11,0 / 11,0 Ah</div>
+            </div>
+          </div>
+
+          <!-- 2. Strom in A & Last in W -->
+          <div class="bento-tile">
+            <div class="bento-header">
+              <span>Strom &amp; Last</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div>
+              <div class="bento-value" id="cardCurrentValue">0,0 A</div>
+              <div class="tabular-nums" style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
+                <span id="cardWattValue" style="font-size:0.94rem; font-weight:700; color:#FF9F0A;">0 W</span>
+                <span id="cardCurrentState" style="font-size:0.74rem; font-weight:600; color:#8E8E93;">Standby</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Gesamtspannung -->
+          <div class="bento-tile">
+            <div class="bento-header">
+              <span>Gesamtspannung</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A84FF" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <div class="bento-value" id="cardVoltageValue">36,0 V</div>
+              <div class="bento-sub tabular-nums" id="cardVoltageSub">10S · Ø 3,600 V/Zelle</div>
+            </div>
+          </div>
+
+          <!-- 4. Temperaturen: Sensor 1 MOSFET & Sensor 2 Zellen -->
+          <div class="bento-tile">
+            <div class="bento-header">
+              <span>Temperatur</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2.2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
+              <div style="display:flex; align-items:baseline; justify-content:space-between; background:rgba(255,255,255,0.04); padding:6px 9px; border-radius:10px;">
+                <span style="font-size:0.74rem; font-weight:600; color:#AEAEB2;">1. MOSFET</span>
+                <span id="tempMosfetVal" class="tabular-nums" style="font-size:1.05rem; font-weight:700; color:#FFFFFF;">25,0 °C</span>
+              </div>
+              <div style="display:flex; align-items:baseline; justify-content:space-between; background:rgba(255,255,255,0.04); padding:6px 9px; border-radius:10px;">
+                <span style="font-size:0.74rem; font-weight:600; color:#AEAEB2;">2. Zellen</span>
+                <span id="tempCellsVal" class="tabular-nums" style="font-size:1.05rem; font-weight:700; color:#FFFFFF;">24,6 °C</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- =========================================================
+           TAB 2: ZELLEN 1–10 (EQUALIZER + EINZELLISTE)
+           ========================================================= -->
+      <div id="tabCells" style="display:none;">
+
+        <div class="ios-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+            <div>
+              <div style="font-size:1.05rem; font-weight:700; color:#FFFFFF;">Zellen-Balance (1–10)</div>
+              <div style="font-size:0.78rem; color:#8E8E93; margin-top:1px;">Einzelspannungen &amp; Zelldrift in Echtzeit</div>
+            </div>
+            <span id="imbalanceHealthBadge" style="padding:5px 11px; border-radius:999px; font-size:0.75rem; font-weight:600; background:rgba(48, 209, 88, 0.16); color:#30D158;">
+              Optimal (&lt;15 mV)
+            </span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; background:rgba(0,0,0,0.34); border-radius:16px; padding:14px;">
+            <div>
+              <div style="font-size:0.75rem; color:#8E8E93; font-weight:500;">Imbalance (ΔV)</div>
+              <div class="tabular-nums" style="font-size:1.45rem; font-weight:700; color:#FF9F0A; margin-top:3px;">
+                <span id="cellDeltaMv">8</span> <span style="font-size:0.82rem; font-weight:600;">mV</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:#8E8E93; font-weight:500;">Ø Spannung</div>
+              <div id="cellAvgVolt" class="tabular-nums" style="font-size:1.45rem; font-weight:700; color:#FFFFFF; margin-top:3px;">
+                3,600 <span style="font-size:0.82rem; font-weight:600; color:#8E8E93;">V</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:#8E8E93; font-weight:500;">Spanne</div>
+              <div class="tabular-nums" style="font-size:0.82rem; font-weight:600; color:#E5E5EA; margin-top:5px; line-height:1.35;">
+                <div style="color:#FF9F0A;">▲ <span id="cellMaxVolt">3,604 V (#4)</span></div>
+                <div style="color:#0A84FF;">▼ <span id="cellMinVolt">3,596 V (#7)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; color:#8E8E93; font-weight:500;">
+              <span>Spannungsverteilung Zelle 1 bis 10</span>
+              <span id="activeBalancerSummary" style="color:#30D158; font-weight:600;">Balancer: Standby</span>
+            </div>
+            <div id="equalizer10Container" class="equalizer-grid"></div>
+          </div>
+        </div>
+
+        <div class="ios-card" style="padding:14px 18px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.07);">
+            <span style="font-size:0.85rem; font-weight:600; color:#8E8E93;">Zelle 1 – 10</span>
+            <button onclick="triggerManualCellPoll()" style="background:rgba(255,255,255,0.08); border:none; color:#FF9F0A; border-radius:8px; padding:5px 11px; font-size:0.75rem; font-weight:600; cursor:pointer;">
+              Aktualisieren
+            </button>
+          </div>
+          <div id="cellsListContainer"></div>
+        </div>
+
+      </div>
+
+      <!-- =========================================================
+           TAB 3: BMS SYSTEM (GATES, WICHTIGE SCHUTZSCHALTUNGEN, LOG + SERVICE)
+           ========================================================= -->
+      <div id="tabDiag" style="display:none;">
+
+        <!-- MOSFET GATES & CYCLES -->
+        <div class="ios-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
+            <div>
+              <div style="font-size:1.05rem; font-weight:700; color:#FFFFFF;">BMS Steuerung &amp; Status</div>
+              <div id="bmsHwVersionText" style="font-size:0.78rem; color:#8E8E93; margin-top:2px;">Modell: JBD-SP10S009 · SW v1.2</div>
+            </div>
+            <span id="bmsCycleCountBadge" class="tabular-nums" style="background:rgba(255,255,255,0.08); padding:5px 12px; border-radius:999px; font-size:0.76rem; font-weight:700; color:#E5E5EA;">
+              14 Zyklen
+            </span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+            <div style="background:rgba(0,0,0,0.34); border-radius:16px; padding:14px;">
+              <div style="font-size:0.75rem; color:#8E8E93; font-weight:500;">Lade-MOSFET</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+                <span id="chgMosStateText" style="font-weight:700; font-size:0.92rem; color:#30D158;">Aktiv</span>
+                <span id="chgMosDot" style="width:9px; height:9px; border-radius:999px; background:#30D158;"></span>
+              </div>
+            </div>
+
+            <div style="background:rgba(0,0,0,0.34); border-radius:16px; padding:14px;">
+              <div style="font-size:0.75rem; color:#8E8E93; font-weight:500;">Entlade-MOSFET</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+                <span id="dsgMosStateText" style="font-weight:700; font-size:0.92rem; color:#30D158;">Aktiv</span>
+                <span id="dsgMosDot" style="width:9px; height:9px; border-radius:999px; background:#30D158;"></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button onclick="sendMosControlCommand(0x00)" style="padding:11px; border-radius:12px; border:none; background:rgba(48, 209, 88, 0.16); color:#30D158; font-size:0.79rem; font-weight:700; cursor:pointer;">
+              Freigeben (Normal)
+            </button>
+            <button onclick="sendMosControlCommand(0x02)" style="padding:11px; border-radius:12px; border:none; background:rgba(255, 69, 58, 0.16); color:#FF453A; font-size:0.79rem; font-weight:700; cursor:pointer;">
+              Akku Sperren (Lock)
+            </button>
+          </div>
+        </div>
+
+        <!-- KERN-SCHUTZSCHALTUNGEN (KOMPAKT & ÜBERSICHTLICH) -->
+        <div class="ios-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-weight:700; font-size:0.95rem; color:#FFFFFF;">Schutzschaltungen</span>
+            <span id="protHexBadge" style="font-size:0.76rem; color:#30D158; font-weight:700;">Keine Fehler (OK)</span>
+          </div>
+          <div id="protectionFlagsGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+        </div>
+
+        <!-- DIAGNOSE-LOG + PASSWORTGESCHÜTZTER SERVICE-BUTTON -->
+        <div class="ios-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-weight:700; font-size:0.95rem; color:#FFFFFF;">JBD BLE Diagnose-Log</span>
+            <div style="display:flex; gap:8px;">
+              <button onclick="clearHexLog()" style="background:rgba(255,255,255,0.08); border:none; color:#AEAEB2; padding:5px 11px; border-radius:8px; font-size:0.75rem; font-weight:600; cursor:pointer;">
+                Leeren
+              </button>
+              <button onclick="openServicePasswordModal()" style="display:inline-flex; align-items:center; gap:5px; background:rgba(255, 122, 24, 0.18); border:1px solid rgba(255, 122, 24, 0.42); color:#FF9F0A; padding:5px 12px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Service</span>
+              </button>
+            </div>
+          </div>
+          <div id="hexLogBox" class="tabular-nums" style="background:rgba(0,0,0,0.48); border-radius:14px; padding:12px; height:168px; overflow-y:auto; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.74rem; line-height:1.5; color:#AEAEB2;"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- BOTTOM TAB NAVIGATION -->
+    <nav class="bottom-tab-bar">
+      <button class="bottom-tab-item active" id="tabBtnCockpit" onclick="switchTab('cockpit')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="bottom-tab-item" id="tabBtnCells" onclick="switchTab('cells')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span>Zellen 1–10</span>
+      </button>
+      <button class="bottom-tab-item" id="tabBtnDiag" onclick="switchTab('diag')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>
+        <span>BMS System</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: CONNECTION QUICK MENU (FROM HEADER PILL)
+       ========================================================= -->
+  <div id="connQuickModal" class="modal-backdrop" onclick="if(event.target===this) closeConnectionQuickModal()">
+    <div class="modal-sheet">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div style="font-size:1.05rem; font-weight:700; color:#FFFFFF;">Akku-Verbindung</div>
+        <button onclick="closeConnectionQuickModal()" style="background:rgba(255,255,255,0.1); border:none; color:#E5E5EA; width:28px; height:28px; border-radius:999px; font-weight:700; cursor:pointer;">✕</button>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.05); border-radius:16px; padding:13px 14px; margin-bottom:14px;">
+        <div id="quickConnName" style="font-size:0.95rem; font-weight:700; color:#FFFFFF;">Yamaha Akku</div>
+        <div id="quickConnSub" class="tabular-nums" style="font-size:0.77rem; color:#8E8E93; margin-top:3px;">Verbunden über Bluetooth LE</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:9px;">
+        <button class="btn-primary" style="width:100%;" onclick="switchToBatterySelectorScreen()">
+          Akku wechseln / Neu verbinden
+        </button>
+        <button id="quickDisconnectBtn" class="btn-ghost" style="width:100%; color:#FF453A;" onclick="disconnectAndGoToStart()">
+          Verbindung trennen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: SERVICE PASSWORD DIALOG (PASSWORD = "service")
+       ========================================================= -->
+  <div id="servicePwModal" class="modal-backdrop" onclick="if(event.target===this) closeServicePasswordModal()">
+    <div class="modal-sheet">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span style="font-size:1.05rem; font-weight:700; color:#FFFFFF;">Service-Zugang</span>
+        </div>
+        <button onclick="closeServicePasswordModal()" style="background:rgba(255,255,255,0.1); border:none; color:#E5E5EA; width:28px; height:28px; border-radius:999px; font-weight:700; cursor:pointer;">✕</button>
+      </div>
+
+      <div style="font-size:0.8rem; color:#8E8E93; margin-bottom:14px;">
+        Bitte Service-Passwort eingeben, um erweiterte Diagnosedaten und BMS-EEPROM-Parameter freizuschalten.
+      </div>
+
+      <input id="servicePwInput" type="password" class="dark-input" placeholder="Passwort eingeben..." autocomplete="off" onkeydown="if(event.key==='Enter') submitServicePassword()" />
+      <div id="servicePwError" style="display:none; color:#FF453A; font-size:0.76rem; font-weight:600; margin-top:8px;">
+        Falsches Passwort. Zugriff verweigert.
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;">
+        <button class="btn-ghost" onclick="closeServicePasswordModal()">Abbrechen</button>
+        <button class="btn-primary" onclick="submitServicePassword()">Entsperren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HIDDEN SERVICE & EEPROM CONFIGURATION MENU
+       ========================================================= -->
+  <div id="serviceOverlay" class="service-overlay">
+    <div class="service-container">
+      <!-- Sticky Service Header -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1);">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.2rem; font-weight:800; color:#FFFFFF;">BMS Service-Menü</span>
+            <span style="font-size:0.68rem; font-weight:700; padding:2px 7px; border-radius:6px; background:rgba(255,69,58,0.2); color:#FF453A;">UNLOCKED</span>
+          </div>
+          <div style="font-size:0.75rem; color:#8E8E93; margin-top:2px;">Vollständige Registerdaten &amp; EEPROM-Konfiguration</div>
+        </div>
+        <button class="btn-ghost" style="padding:8px 14px; font-size:0.8rem;" onclick="closeServiceOverlay()">
+          Schließen
+        </button>
+      </div>
+
+      <!-- SECTION 1: ALL RAW & EXTENDED TELEMETRY DATA -->
+      <div class="ios-card">
+        <div style="font-size:0.95rem; font-weight:700; color:#FFFFFF; margin-bottom:12px;">Sämtliche BMS-Live-Daten</div>
+        <div id="serviceFullTelemetryGrid" class="kv-grid"></div>
+      </div>
+
+      <!-- SECTION 2: ALL 13 HARDWARE & SOFTWARE PROTECTION BITS + INDIVIDUAL GATES -->
+      <div class="ios-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:0.95rem; font-weight:700; color:#FFFFFF;">Alle 13 Schutzregister-Bits</span>
+          <span id="serviceProtHex" class="tabular-nums" style="font-size:0.75rem; color:#8E8E93;">Maske: 0x0000</span>
+        </div>
+        <div id="serviceAllProtGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:14px;"></div>
+
+        <div style="font-size:0.8rem; font-weight:600; color:#AEAEB2; margin-bottom:8px;">Einzel-Gate-Steuerung (0xE1)</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn-ghost" style="font-size:0.76rem; padding:9px; color:#30D158;" onclick="sendMosControlCommand(0x00)">Beide MOS EIN (0x00)</button>
+          <button class="btn-ghost" style="font-size:0.76rem; padding:9px; color:#FF9F0A;" onclick="sendMosControlCommand(0x01)">Nur Laden AUS (0x01)</button>
+          <button class="btn-ghost" style="font-size:0.76rem; padding:9px; color:#FF9F0A;" onclick="sendMosControlCommand(0x02)">Nur Entladen AUS (0x02)</button>
+          <button class="btn-ghost" style="font-size:0.76rem; padding:9px; color:#FF453A;" onclick="sendMosControlCommand(0x03)">Beide MOS AUS (0x03)</button>
+        </div>
+      </div>
+
+      <!-- SECTION 3: JBD EEPROM PARAMETER EDITOR -->
+      <div class="ios-card">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <div>
+            <div style="font-size:0.95rem; font-weight:700; color:#FFFFFF;">BMS Parameter (EEPROM)</div>
+            <div style="font-size:0.75rem; color:#8E8E93; margin-top:2px;">
+              Liest und schreibt Schutzgrenzen im JBD Factory-Mode (<code style="color:#FF9F0A;">0x5678</code> / <code style="color:#30D158;">0x2828</code>).
+            </div>
+          </div>
+        </div>
+
+        <div id="eepromStatusBanner" style="background:rgba(255, 159, 10, 0.12); border:1px solid rgba(255, 159, 10, 0.3); border-radius:12px; padding:10px 12px; font-size:0.77rem; color:#FF9F0A; font-weight:600; margin-bottom:12px;">
+          Bitte zuerst „Parameter vom BMS lesen“ antippen, um die aktuellen Werte aus dem EEPROM zu laden.
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+          <button id="btnReadEeprom" class="btn-primary" style="padding:10px; font-size:0.8rem;" onclick="readAllEepromParameters()">
+            Parameter vom BMS lesen
+          </button>
+          <button id="btnWriteEeprom" class="btn-ghost" style="padding:10px; font-size:0.8rem; opacity:0.5;" onclick="writeChangedEepromParameters()" disabled>
+            Ins BMS schreiben
+          </button>
+        </div>
+
+        <div id="eepromParamsForm"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC: AUTO-CONNECT, JBD V4 & EEPROM PROTOCOL
+       ========================================================= -->
+  <script>
+    // ===========================================================
+    // 1. YAMAHA PW-SE (400 Wh) RANGE SPECS & APP STATE
+    // ===========================================================
+    // Official / realistic Yamaha PW-SE (70 Nm, 36V, 400 Wh pack) range specs at 100% SoC:
+    // +ECO (ECO+): 50% Assist -> 100 km (~4.0 Wh/km)
+    // ECO:        100% Assist ->  75 km (~5.3 Wh/km)
+    // STD:        190% Assist ->  55 km (~7.3 Wh/km)
+    // HIGH:       280% Assist ->  35 km (~11.4 Wh/km)
+    const YAMAHA_PW_SE_MODES = {
+      ECO_PLUS: { label: 'ECO+',     assistPct: 50,  fullRangeKm: 100.0, whPerKm: 4.0 },
+      ECO:      { label: 'ECO',      assistPct: 100, fullRangeKm: 75.0,  whPerKm: 5.3 },
+      STD:      { label: 'Standard', assistPct: 190, fullRangeKm: 55.0,  whPerKm: 7.3 },
+      HIGH:     { label: 'High',     assistPct: 280, fullRangeKm: 35.0,  whPerKm: 11.4 }
+    };
+
+    // Important consolidated protections shown on BMS tab (clean, non-cluttered)
+    const CORE_PROTECTIONS = [
+      { label: 'Überspannung',     bits: [0, 2] }, // Cell OV / Pack OV
+      { label: 'Unterspannung',    bits: [1, 3] }, // Cell UV / Pack UV
+      { label: 'Übertemperatur',   bits: [4, 6] }, // Chg OT / Dsg OT
+      { label: 'Untertemperatur',  bits: [5, 7] }, // Chg UT / Dsg UT
+      { label: 'Überstrom',        bits: [8, 9] }, // Chg OC / Dsg OC
+      { label: 'Kurzschluss',      bits: [10]   }  // Hardware Short Circuit
+    ];
+
+    // Full 13 JBD protection bit definitions for the hidden Service Menu
+    const ALL_13_PROTECTION_LABELS = [
+      'Bit 0 · Zelle Überspannung',
+      'Bit 1 · Zelle Unterspannung',
+      'Bit 2 · Pack Überspannung',
+      'Bit 3 · Pack Unterspannung',
+      'Bit 4 · Lade-Übertemperatur',
+      'Bit 5 · Lade-Untertemperatur',
+      'Bit 6 · Entlade-Übertemp.',
+      'Bit 7 · Entlade-Untertemp.',
+      'Bit 8 · Lade-Überstrom',
+      'Bit 9 · Entlade-Überstrom',
+      'Bit 10 · Kurzschluss',
+      'Bit 11 · AFE-IC Hardwarefehler',
+      'Bit 12 · Software-MOS-Sperre'
+    ];
+
+    // Editable JBD EEPROM Registers in Service Menu (verified units from JBD V4 / jbdtool)
+    const EEPROM_PARAM_DEFS = [
+      { key: 'dcap',    reg: 0x10, label: 'Nennkapazität',            sub: 'Design Capacity (0x10)',       unit: 'Ah',  min: 2.0,  max: 50.0, step: 0.1,  type: 'cap_10mah',  defaultUi: 11.0 },
+      { key: 'ccap',    reg: 0x11, label: 'Zyklen-Kapazität',         sub: 'Cycle Capacity (0x11)',        unit: 'Ah',  min: 2.0,  max: 50.0, step: 0.1,  type: 'cap_10mah',  defaultUi: 10.5 },
+      { key: 'full_mv', reg: 0x12, label: 'Zelle 100 % Voll',         sub: 'Full Charge Vol (0x12)',       unit: 'mV',  min: 3900, max: 4250, step: 10,   type: 'uint_mv',    defaultUi: 4180 },
+      { key: 'emp_mv',  reg: 0x13, label: 'Zelle 0 % Leer',           sub: 'End of Discharge (0x13)',      unit: 'mV',  min: 2600, max: 3500, step: 10,   type: 'uint_mv',    defaultUi: 3000 },
+      { key: 'covp',    reg: 0x24, label: 'Zell-Überspannung (COVP)', sub: 'Abschaltung Laden (0x24)',     unit: 'mV',  min: 4050, max: 4300, step: 10,   type: 'uint_mv',    defaultUi: 4250 },
+      { key: 'rcovp',   reg: 0x25, label: 'COVP Freigabe',            sub: 'Wiederfreigabe (0x25)',        unit: 'mV',  min: 3950, max: 4250, step: 10,   type: 'uint_mv',    defaultUi: 4150 },
+      { key: 'cuvp',    reg: 0x26, label: 'Zell-Unterspannung (CUVP)',sub: 'Abschaltung Entladen (0x26)',  unit: 'mV',  min: 2500, max: 3300, step: 10,   type: 'uint_mv',    defaultUi: 2800 },
+      { key: 'rcuvp',   reg: 0x27, label: 'CUVP Freigabe',            sub: 'Wiederfreigabe (0x27)',        unit: 'mV',  min: 2600, max: 3500, step: 10,   type: 'uint_mv',    defaultUi: 3000 },
+      { key: 'chgoc',   reg: 0x28, label: 'Max. Ladestrom',           sub: 'Charge Overcurrent (0x28)',    unit: 'A',   min: 1.0,  max: 25.0, step: 0.5,  type: 'chg_10ma',   defaultUi: 8.0  },
+      { key: 'dsgoc',   reg: 0x29, label: 'Max. Entladestrom',        sub: 'Discharge Overcurrent (0x29)', unit: 'A',   min: 5.0,  max: 60.0, step: 1.0,  type: 'dsg_10ma',   defaultUi: 30.0 },
+      { key: 'chgot',   reg: 0x18, label: 'Max. Temperatur Laden',    sub: 'Charge Over-Temp (0x18)',      unit: '°C',  min: 35,   max: 75,   step: 1,    type: 'temp_01k',   defaultUi: 55   },
+      { key: 'chgut',   reg: 0x1A, label: 'Min. Temperatur Laden',    sub: 'Charge Under-Temp (0x1A)',     unit: '°C',  min: -15,  max: 15,   step: 1,    type: 'temp_01k',   defaultUi: 0    },
+      { key: 'dsgot',   reg: 0x1C, label: 'Max. Temp. Entladen',      sub: 'Discharge Over-Temp (0x1C)',   unit: '°C',  min: 45,   max: 85,   step: 1,    type: 'temp_01k',   defaultUi: 65   },
+      { key: 'balvol',  reg: 0x2A, label: 'Balancer Startspannung',   sub: 'Balance Start (0x2A)',         unit: 'mV',  min: 3700, max: 4200, step: 10,   type: 'uint_mv',    defaultUi: 4000 },
+      { key: 'balprec', reg: 0x2B, label: 'Balancer-Delta',           sub: 'Balance Window (0x2B)',        unit: 'mV',  min: 5,    max: 50,   step: 1,    type: 'uint_mv',    defaultUi: 15   }
+    ];
+
+    const appState = {
+      screen: 'CONNECT', // 'CONNECT' | 'MAIN'
+      previewWithoutBle: false,
+      connected: false,
+      connectingInProgress: false,
+      autoConnectArmed: true,
+      savedMac: '',
+      savedName: '',
+
+      deviceName: 'Yamaha Akku',
+      deviceMac: '',
+      yamahaMode: localStorage.getItem('raymon_yamaha_mode') || 'STD',
+
+      // BMS Telemetry (0x03, 0x04, 0x05)
+      totalVoltage: 36.00,
+      current: 0.00,
+      residualCapacity: 11.00,
+      nominalCapacity: 11.00,
+      cycleCount: 14,
+      productionDate: '2025-05-18',
+      balanceMaskLow: 0x0000,
+      protectionMask: 0x0000,
+      fetMask: 0x03,
+      softwareVersion: '1.2',
+      hardwareModel: 'JBD-SP10S009',
+      rsoc: 100,
+      chargeMosOn: true,
+      dischargeMosOn: true,
+      cellCount: 10,
+      // Sensor 1 = MOSFET, Sensor 2 = Zellen
+      ntcTemps: [25.0, 24.6],
+      cellVoltagesMv: [3602, 3600, 3601, 3604, 3599, 3600, 3596, 3601, 3599, 3600],
+
+      firstBasicInfoLoaded: false,
+      eepromLoaded: false,
+      eepromPausedPolling: false,
+      eepromRawValues: {},
+      eepromUiValues: {}
+    };
+
+    const CMD_READ_BASIC_INFO = 'DDA50300FFFD77';
+    const CMD_READ_CELL_VOLTS = 'DDA50400FFFC77';
+    const CMD_READ_HW_VERSION = 'DDA50500FFFB77';
+
+    let rxBuffer = [];
+    let pollIntervalId = null;
+    let pollStep = 0;
+    let initialLoadTimeoutId = null;
+    let pendingEepromResolver = null;
+    let pendingEepromReg = null;
+    const discoveredDevices = new Map();
+    let webBleDevice = null, webBleTxChar = null;
+
+    // ===========================================================
+    // 2. HELPER & JBD V4 CHECKSUM / PACKET BUILDER
+    // ===========================================================
+    function fmtDec(num, digits = 1) {
+      return Number(num).toFixed(digits).replace('.', ',');
+    }
+
+    function calculateJbdChecksum(bytesSlice) {
+      let sum = 0;
+      for (let i = 0; i < bytesSlice.length; i++) sum += bytesSlice[i];
+      return (0x10000 - (sum & 0xFFFF)) & 0xFFFF;
+    }
+
+    function buildJbdReadCmd(reg) {
+      const slice = [reg & 0xFF, 0x00];
+      const cs = calculateJbdChecksum(slice);
+      const bytes = [0xDD, 0xA5, reg & 0xFF, 0x00, (cs >> 8) & 0xFF, cs & 0xFF, 0x77];
+      return bytes.map(b => b.toString(16).padStart(2, '0').toUpperCase()).join('');
+    }
+
+    function buildJbdWriteU16Cmd(reg, rawU16) {
+      const u = rawU16 & 0xFFFF;
+      const hi = (u >> 8) & 0xFF;
+      const lo = u & 0xFF;
+      const slice = [reg & 0xFF, 0x02, hi, lo];
+      const cs = calculateJbdChecksum(slice);
+      const bytes = [0xDD, 0x5A, reg & 0xFF, 0x02, hi, lo, (cs >> 8) & 0xFF, cs & 0xFF, 0x77];
+      return bytes.map(b => b.toString(16).padStart(2, '0').toUpperCase()).join('');
+    }
+
+    function appendHexLog(direction, hexStr, note = '') {
+      const box = document.getElementById('hexLogBox');
+      if (!box) return;
+      const ts = new Date().toTimeString().split(' ')[0];
+      const spaced = hexStr.replace(/(.{2})/g, '$1 ').trim();
+      const color = direction === 'TX' ? '#FF9F0A' : (direction === 'FRAME' ? '#30D158' : '#0A84FF');
+      const line = document.createElement('div');
+      line.style.marginBottom = '4px';
+      line.innerHTML = `<span style="color:#636366;">${ts}</span> <strong style="color:${color};">${direction}</strong> ${spaced} ${note ? `<span style="color:#8E8E93;">· ${note}</span>` : ''}`;
+      box.appendChild(line);
+      while (box.childNodes.length > 60) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearHexLog() {
+      const box = document.getElementById('hexLogBox');
+      if (box) box.innerHTML = '';
+    }
+
+    // ===========================================================
+    // 3. JBD V4 STREAM REASSEMBLER & FRAME DECODER
+    // ===========================================================
+    function onIncomingBleHexChunk(hexChunk) {
+      const clean = hexChunk.replace(/\s+/g, '').toUpperCase();
+      appendHexLog('BLE', clean, `${clean.length / 2}B`);
+      for (let i = 0; i < clean.length; i += 2) {
+        rxBuffer.push(parseInt(clean.substring(i, i + 2), 16));
+      }
+      processRxBuffer();
+    }
+
+    function processRxBuffer() {
+      if (rxBuffer.length > 512) rxBuffer = rxBuffer.slice(-128);
+
+      while (rxBuffer.length >= 7) {
+        const startIdx = rxBuffer.indexOf(0xDD);
+        if (startIdx === -1) { rxBuffer = []; return; }
+        if (startIdx > 0) rxBuffer.splice(0, startIdx);
+        if (rxBuffer.length < 4) return;
+
+        const cmd = rxBuffer[1];
+        const status = rxBuffer[2];
+        const dataLen = rxBuffer[3];
+
+        if (dataLen > 128) { rxBuffer.shift(); continue; }
+
+        const totalFrameLen = 4 + dataLen + 3;
+        if (rxBuffer.length < totalFrameLen) return;
+
+        const frame = rxBuffer.slice(0, totalFrameLen);
+        if (frame[totalFrameLen - 1] !== 0x77) {
+          rxBuffer.shift();
+          continue;
+        }
+
+        const rxChecksum = (frame[4 + dataLen] << 8) | frame[4 + dataLen + 1];
+        const expectedChecksum = calculateJbdChecksum(frame.slice(2, 4 + dataLen));
+        rxBuffer.splice(0, totalFrameLen);
+
+        const fullHex = frame.map(b => b.toString(16).padStart(2, '0').toUpperCase()).join('');
+        if (rxChecksum !== expectedChecksum) continue;
+
+        decodeJbdFrame(cmd, status, frame.slice(4, 4 + dataLen), fullHex);
+      }
+    }
+
+    function decodeJbdFrame(cmd, status, payload, fullHex) {
+      // Check if Service Menu is awaiting an EEPROM register response
+      if (pendingEepromResolver && (cmd === pendingEepromReg || cmd === 0x00 || cmd === 0x01)) {
+        const resolve = pendingEepromResolver;
+        pendingEepromResolver = null;
+        pendingEepromReg = null;
+        appendHexLog('FRAME', fullHex, `EEPROM 0x${cmd.toString(16).toUpperCase()} (st=${status})`);
+        resolve({ cmd, status, payload });
+        return;
+      }
+
+      if (status !== 0x00) return;
+
+      if (cmd === 0x03 && payload.length >= 23) {
+        appendHexLog('FRAME', fullHex, '0x03 Basisdaten');
+        const u16 = (off) => (payload[off] << 8) | payload[off + 1];
+        const s16 = (off) => { const v = u16(off); return v > 32767 ? v - 65536 : v; };
+
+        appState.totalVoltage = u16(0) / 100.0;
+        appState.current = s16(2) / 100.0;
+        appState.residualCapacity = u16(4) / 100.0;
+        appState.nominalCapacity = u16(6) / 100.0;
+        appState.cycleCount = u16(8);
+
+        const rawDate = u16(10);
+        if (rawDate > 0) {
+          const d = rawDate & 0x1F, m = (rawDate >> 5) & 0x0F, y = 2000 + (rawDate >> 9);
+          appState.productionDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+
+        appState.balanceMaskLow = u16(12);
+        appState.protectionMask = u16(16);
+        const sw = payload[18];
+        appState.softwareVersion = `${(sw >> 4) & 0x0F}.${sw & 0x0F}`;
+        appState.rsoc = Math.min(100, Math.max(0, payload[19]));
+        const fet = payload[20];
+        appState.fetMask = fet;
+        appState.chargeMosOn = (fet & 0x01) !== 0;
+        appState.dischargeMosOn = (fet & 0x02) !== 0;
+        appState.cellCount = payload[21] || 10;
+
+        const ntcCount = payload[22];
+        const temps = [];
+        for (let i = 0; i < ntcCount; i++) {
+          const off = 23 + i * 2;
+          if (off + 1 < payload.length) {
+            const c = (u16(off) - 2731) / 10.0;
+            if (c > -45 && c < 125) temps.push(c);
+          }
+        }
+        if (temps.length > 0) appState.ntcTemps = temps;
+
+        if (!appState.firstBasicInfoLoaded) {
+          appState.firstBasicInfoLoaded = true;
+          completeInitialParameterLoad();
+        }
+        renderAll();
+
+      } else if (cmd === 0x04 && payload.length >= 2) {
+        const count = Math.floor(payload.length / 2);
+        appendHexLog('FRAME', fullHex, `0x04 Zellen 1-${count}`);
+        const cells = [];
+        for (let i = 0; i < count; i++) {
+          cells.push((payload[i * 2] << 8) | payload[i * 2 + 1]);
+        }
+        if (cells.length > 0) {
+          appState.cellVoltagesMv = cells;
+          renderAll();
+        }
+
+      } else if (cmd === 0x05 && payload.length > 0) {
+        let ascii = '';
+        for (let i = 0; i < payload.length; i++) {
+          if (payload[i] >= 32 && payload[i] <= 126) ascii += String.fromCharCode(payload[i]);
+        }
+        if (ascii.trim()) appState.hardwareModel = ascii.trim();
+        renderAll();
+      }
+    }
+
+    // ===========================================================
+    // 4. NATIVE BLE BRIDGE, STARTUP SELECTION & AUTO-CONNECT
+    // ===========================================================
+    function isNativeBridge() {
+      return typeof window.NativeBle !== 'undefined' && window.NativeBle.isNativeAndroid();
+    }
+
+    function sendRawHexToBms(hexCmd, label = '') {
+      appendHexLog('TX', hexCmd, label);
+      if (isNativeBridge()) {
+        window.NativeBle.sendHex(hexCmd);
+      } else if (webBleTxChar) {
+        const bytes = new Uint8Array(hexCmd.length / 2);
+        for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hexCmd.substring(i * 2, i * 2 + 2), 16);
+        if (webBleTxChar.writeValueWithoutResponse) {
+          webBleTxChar.writeValueWithoutResponse(bytes).catch(() => webBleTxChar.writeValue(bytes).catch(() => {}));
+        } else {
+          webBleTxChar.writeValue(bytes).catch(() => {});
+        }
+      }
+    }
+
+    window.onNativeBridgeReady = function(info) {
+      if (info) {
+        appState.savedMac = info.savedMac || '';
+        appState.savedName = info.savedName || '';
+        appState.autoConnectArmed = !!info.autoConnect && !!appState.savedMac;
+      }
+      renderSavedBatteryCard();
+      if (appState.screen === 'CONNECT' && !appState.connectingInProgress) {
+        startBleScanFromStart();
+      }
+    };
+
+    window.onNativeBleRxHex = function(hexChunk) {
+      onIncomingBleHexChunk(hexChunk);
+    };
+
+    window.onNativeBleDeviceFound = function(devObj) {
+      if (!devObj || !devObj.address) return;
+      discoveredDevices.set(devObj.address.toUpperCase(), devObj);
+      renderStartDeviceList();
+
+      // AUTO-CONNECT: If saved battery appears in range during startup scan, connect immediately!
+      if (
+        appState.screen === 'CONNECT' &&
+        appState.autoConnectArmed &&
+        !appState.connectingInProgress &&
+        !appState.connected &&
+        appState.savedMac &&
+        devObj.address.toUpperCase() === appState.savedMac.toUpperCase()
+      ) {
+        const friendly = appState.savedName || friendlyBatteryName(devObj.name);
+        connectToBattery(devObj.address, friendly, true);
+      }
+    };
+
+    window.onNativeBleStatus = function(statusObj) {
+      if (!statusObj) return;
+      const st = statusObj.state;
+      const msg = statusObj.message || '';
+      const sub = document.getElementById('scanStatusSubtext');
+
+      if (st === 'SCANNING') {
+        if (sub) sub.textContent = appState.savedMac && appState.autoConnectArmed
+          ? `Suche ${appState.savedName || 'Yamaha Akku'} in Reichweite...`
+          : 'Suche nach Yamaha Akku / JBD Smart BMS...';
+      } else if (st === 'SCAN_STOPPED') {
+        if (sub) sub.textContent = discoveredDevices.size > 0
+          ? `${discoveredDevices.size} Gerät(e) gefunden · Tippe zum Verbinden`
+          : 'Kein Akku gefunden · Ist der Akku eingeschaltet?';
+      } else if (st === 'CONNECTING') {
+        showConnectingProgress(statusObj.deviceName || 'Yamaha Akku', 'Bluetooth LE Verbindung wird aufgebaut...', 35);
+      } else if (st === 'DISCOVERING') {
+        showConnectingProgress(statusObj.deviceName || 'Yamaha Akku', 'GATT-Kanal gefunden · Aktiviere Telemetrie...', 62);
+      } else if (st === 'CONNECTED') {
+        appState.connected = true;
+        appState.previewWithoutBle = false;
+        appState.deviceMac = statusObj.mac || appState.deviceMac;
+        appState.deviceName = statusObj.deviceName || appState.deviceName || 'Yamaha Akku';
+        appState.savedMac = appState.deviceMac;
+        appState.savedName = appState.deviceName;
+        appState.firstBasicInfoLoaded = false;
+
+        showConnectingProgress(appState.deviceName, 'Verbunden · Lade Akku-Parameter (0x03 / 0x04 / 0x05)...', 85);
+        requestInitialBmsParameters();
+      } else if (st === 'DISCONNECTED') {
+        const wasConnected = appState.connected;
+        appState.connected = false;
+        appState.connectingInProgress = false;
+        stopBmsPollingLoop();
+        hideConnectingProgress();
+
+        if (appState.screen === 'MAIN' && wasConnected && !appState.previewWithoutBle) {
+          renderAll();
+        } else {
+          renderSavedBatteryCard();
+        }
+      } else if (st === 'ERROR' || st === 'PERMISSION_DENIED' || st === 'BT_OFF') {
+        appState.connectingInProgress = false;
+        hideConnectingProgress();
+        if (sub) sub.textContent = msg;
+      }
+    };
+
+    function friendlyBatteryName(rawName) {
+      if (!rawName || rawName === 'BLE Gerät' || rawName === 'JBD Smart BMS') return 'Yamaha Akku';
+      return rawName;
+    }
+
+    function renderSavedBatteryCard() {
+      const card = document.getElementById('savedBatteryCard');
+      if (!card) return;
+      if (appState.savedMac && !appState.connectingInProgress) {
+        card.style.display = 'block';
+        document.getElementById('savedBatteryName').textContent = appState.savedName || 'Yamaha Akku';
+        document.getElementById('savedBatteryMac').textContent = appState.autoConnectArmed
+          ? `${appState.savedMac} · Verbindet automatisch in Reichweite`
+          : `${appState.savedMac} · Gespeichert`;
+        document.getElementById('autoConnBadgeText').textContent = appState.autoConnectArmed
+          ? 'Auto-Connect aktiv'
+          : 'Gespeicherter Akku';
+      } else {
+        card.style.display = 'none';
+      }
+    }
+
+    function renderStartDeviceList() {
+      const container = document.getElementById('startDeviceList');
+      if (!container) return;
+
+      const list = Array.from(discoveredDevices.values()).sort((a, b) => {
+        if (!!a.isSaved !== !!b.isSaved) return a.isSaved ? -1 : 1;
+        if (!!a.isBmsCandidate !== !!b.isBmsCandidate) return a.isBmsCandidate ? -1 : 1;
+        return (b.rssi || -100) - (a.rssi || -100);
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:34px 12px; color:#8E8E93; font-size:0.81rem; line-height:1.45;">
+            Suche nach eingeschaltetem <strong>Yamaha Akku</strong> (JBD BMS) in Bluetooth-Reichweite...
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(dev => {
+        const isYamahaSaved = !!dev.isSaved;
+        const isCandidate = !!dev.isBmsCandidate;
+        const rawLbl = dev.name || 'JBD BMS';
+        const hasYamahaInName = rawLbl.toLowerCase().includes('yamaha');
+        const shownTitle = isYamahaSaved
+          ? (appState.savedName || 'Yamaha Akku')
+          : (isCandidate ? (hasYamahaInName ? rawLbl : `Yamaha Akku · ${rawLbl}`) : rawLbl);
+        const safeName = (isYamahaSaved ? (appState.savedName || 'Yamaha Akku') : (isCandidate ? 'Yamaha Akku' : rawLbl)).replace(/'/g, '');
+
+        return `
+          <div class="device-row ${isCandidate ? 'bms-candidate' : ''}" onclick="connectToBattery('${dev.address}', '${safeName}', false)">
+            <div>
+              <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:0.9rem; color:#FFFFFF;">
+                <span>${shownTitle}</span>
+                ${isCandidate ? `<span style="background:rgba(255,122,24,0.22); color:#FF9F0A; font-size:0.68rem; padding:2px 7px; border-radius:6px;">BMS</span>` : ''}
+              </div>
+              <div class="tabular-nums" style="font-size:0.74rem; color:#8E8E93; margin-top:3px;">
+                ${dev.address} · ${dev.rssi || -70} dBm
+              </div>
+            </div>
+            <span style="color:#FF7A18; font-weight:700; font-size:0.82rem;">Verbinden ›</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showConnectingProgress(name, stepMsg, pct) {
+      appState.connectingInProgress = true;
+      document.getElementById('savedBatteryCard').style.display = 'none';
+      const card = document.getElementById('connectingProgressCard');
+      card.style.display = 'block';
+      document.getElementById('connectingTitleText').textContent = `Verbinde mit ${name}...`;
+      document.getElementById('connectingStepText').textContent = stepMsg;
+      document.getElementById('connectingProgressBar').style.width = `${pct}%`;
+    }
+
+    function hideConnectingProgress() {
+      document.getElementById('connectingProgressCard').style.display = 'none';
+      renderSavedBatteryCard();
+    }
+
+    function startBleScanFromStart() {
+      discoveredDevices.clear();
+      renderStartDeviceList();
+      if (isNativeBridge()) {
+        window.NativeBle.startScan();
+      } else if (navigator.bluetooth) {
+        document.getElementById('scanStatusSubtext').textContent = 'Tippe auf „Neu suchen“ für Web-Bluetooth Auswahl';
+      } else {
+        document.getElementById('scanStatusSubtext').textContent = 'Bereit in der Android-App · Vorschau unten verfügbar';
+      }
+    }
+
+    async function connectToBattery(mac, name, isAuto) {
+      appState.connectingInProgress = true;
+      appState.deviceMac = mac;
+      appState.deviceName = name || 'Yamaha Akku';
+      showConnectingProgress(appState.deviceName, isAuto ? 'Auto-Connect: Verbinde automatisch...' : 'Verbinde mit ausgewähltem Akku...', 28);
+
+      if (isNativeBridge()) {
+        window.NativeBle.connectDevice(mac, appState.deviceName);
+      } else if (navigator.bluetooth) {
+        try {
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ['0000ff00-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb']
+          });
+          await connectWebBluetoothFallback(device);
+        } catch (e) {
+          appState.connectingInProgress = false;
+          hideConnectingProgress();
+        }
+      }
+    }
+
+    function connectSavedBatteryNow() {
+      if (!appState.savedMac) return;
+      connectToBattery(appState.savedMac, appState.savedName || 'Yamaha Akku', false);
+    }
+
+    function cancelConnectingAttempt() {
+      appState.autoConnectArmed = false;
+      appState.connectingInProgress = false;
+      if (initialLoadTimeoutId) { clearTimeout(initialLoadTimeoutId); initialLoadTimeoutId = null; }
+      if (isNativeBridge()) window.NativeBle.disconnect();
+      hideConnectingProgress();
+      startBleScanFromStart();
+    }
+
+    function forgetSavedBattery() {
+      appState.savedMac = '';
+      appState.savedName = '';
+      appState.autoConnectArmed = false;
+      if (isNativeBridge()) window.NativeBle.forgetSavedDevice();
+      renderSavedBatteryCard();
+      renderStartDeviceList();
+    }
+
+    function requestInitialBmsParameters() {
+      if (initialLoadTimeoutId) clearTimeout(initialLoadTimeoutId);
+
+      // Sequence initial parameter queries cleanly (0x05 Model -> 0x03 Basic Info -> 0x04 Cell Voltages)
+      setTimeout(() => { if (appState.connected) sendRawHexToBms(CMD_READ_HW_VERSION, '0x05 Modell'); }, 120);
+      setTimeout(() => { if (appState.connected) sendRawHexToBms(CMD_READ_BASIC_INFO, '0x03 Basisdaten'); }, 380);
+      setTimeout(() => { if (appState.connected) sendRawHexToBms(CMD_READ_CELL_VOLTS, '0x04 Zellen'); }, 660);
+
+      // Safety fallback so UI always enters Dashboard even if a packet is delayed
+      initialLoadTimeoutId = setTimeout(() => {
+        if (appState.connected && appState.screen === 'CONNECT') {
+          completeInitialParameterLoad();
+        }
+      }, 1750);
+    }
+
+    function completeInitialParameterLoad() {
+      if (initialLoadTimeoutId) { clearTimeout(initialLoadTimeoutId); initialLoadTimeoutId = null; }
+      showConnectingProgress(appState.deviceName, 'Parameter geladen · Öffne Dashboard...', 100);
+      setTimeout(() => {
+        appState.connectingInProgress = false;
+        enterMainApp();
+        startBmsPollingLoop();
+      }, 220);
+    }
+
+    function continueWithoutConnection() {
+      appState.autoConnectArmed = false;
+      if (isNativeBridge()) window.NativeBle.stopScan();
+      appState.previewWithoutBle = true;
+      appState.connected = false;
+      enterMainApp();
+    }
+
+    function enterMainApp() {
+      appState.screen = 'MAIN';
+      document.getElementById('connectScreen').style.display = 'none';
+      document.getElementById('mainAppView').style.display = 'block';
+      renderAll();
+    }
+
+    function switchToBatterySelectorScreen() {
+      closeConnectionQuickModal();
+      stopBmsPollingLoop();
+      appState.autoConnectArmed = false;
+      appState.screen = 'CONNECT';
+      document.getElementById('mainAppView').style.display = 'none';
+      document.getElementById('connectScreen').style.display = 'flex';
+      hideConnectingProgress();
+      renderSavedBatteryCard();
+      startBleScanFromStart();
+    }
+
+    function disconnectAndGoToStart() {
+      closeConnectionQuickModal();
+      stopBmsPollingLoop();
+      appState.autoConnectArmed = false;
+      appState.connected = false;
+      appState.previewWithoutBle = false;
+      if (isNativeBridge()) window.NativeBle.disconnect();
+      else if (webBleDevice && webBleDevice.gatt.connected) webBleDevice.gatt.disconnect();
+      switchToBatterySelectorScreen();
+    }
+
+    function startBmsPollingLoop() {
+      stopBmsPollingLoop();
+      pollStep = 0;
+      pollIntervalId = setInterval(() => {
+        if (!appState.connected || appState.eepromPausedPolling) return;
+        if (pollStep % 2 === 0) {
+          sendRawHexToBms(CMD_READ_BASIC_INFO, '0x03 Info');
+        } else {
+          sendRawHexToBms(CMD_READ_CELL_VOLTS, '0x04 Zellen');
+        }
+        pollStep++;
+      }, 780);
+    }
+
+    function stopBmsPollingLoop() {
+      if (pollIntervalId) { clearInterval(pollIntervalId); pollIntervalId = null; }
+    }
+
+    function triggerManualCellPoll() {
+      if (appState.connected) sendRawHexToBms(CMD_READ_CELL_VOLTS, '0x04 Zellen');
+      renderAll();
+    }
+
+    async function connectWebBluetoothFallback(device) {
+      webBleDevice = device;
+      const server = await device.gatt.connect();
+      let service;
+      try { service = await server.getPrimaryService('0000ff00-0000-1000-8000-00805f9b34fb'); }
+      catch (_) { service = await server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb'); }
+      const rxChar = await service.getCharacteristic('0000ff01-0000-1000-8000-00805f9b34fb');
+      webBleTxChar = await service.getCharacteristic('0000ff02-0000-1000-8000-00805f9b34fb');
+      await rxChar.startNotifications();
+      rxChar.addEventListener('characteristicvaluechanged', (event) => {
+        const val = event.target.value;
+        let hex = '';
+        for (let i = 0; i < val.byteLength; i++) hex += val.getUint8(i).toString(16).padStart(2, '0').toUpperCase();
+        onIncomingBleHexChunk(hex);
+      });
+      appState.connected = true;
+      appState.previewWithoutBle = false;
+      appState.deviceName = device.name || 'Yamaha Akku';
+      appState.deviceMac = 'WebBLE';
+      requestInitialBmsParameters();
+    }
+
+    // ===========================================================
+    // 5. MOSFET CONTROL COMMANDS (0xE1)
+    // ===========================================================
+    function sendMosControlCommand(xxState) {
+      if (!appState.connected) {
+        // Preview toggle when offline
+        appState.chargeMosOn = (xxState === 0x00 || xxState === 0x02);
+        appState.dischargeMosOn = (xxState === 0x00 || xxState === 0x01);
+        appState.fetMask = (appState.chargeMosOn ? 1 : 0) | (appState.dischargeMosOn ? 2 : 0);
+        renderAll();
+        return;
+      }
+      const cmdHex = buildJbdWriteU16Cmd(0xE1, xxState & 0xFF);
+      sendRawHexToBms(cmdHex, `MOS 0x0${xxState}`);
+      setTimeout(() => { if (appState.connected) sendRawHexToBms(CMD_READ_BASIC_INFO, '0x03 Verify MOS'); }, 260);
+    }
+
+    // ===========================================================
+    // 6. YAMAHA MODE & TAB NAVIGATION
+    // ===========================================================
+    function setYamahaMode(modeKey) {
+      if (!YAMAHA_PW_SE_MODES[modeKey]) return;
+      appState.yamahaMode = modeKey;
+      try { localStorage.setItem('raymon_yamaha_mode', modeKey); } catch (_) {}
+      Object.keys(YAMAHA_PW_SE_MODES).forEach(k => {
+        const btn = document.getElementById('ymBtn' + k);
+        if (btn) btn.className = 'yamaha-seg-btn ' + (k === modeKey ? 'active' : '');
+      });
+      renderDashboardTab();
+    }
+
+    function switchTab(tabName) {
+      ['cockpit', 'cells', 'diag'].forEach(t => {
+        const div = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (div) div.style.display = (t === tabName) ? 'block' : 'none';
+        if (btn) btn.className = 'bottom-tab-item ' + (t === tabName ? 'active' : '');
+      });
+      renderAll();
+    }
+
+    function openConnectionQuickModal() {
+      document.getElementById('quickConnName').textContent = appState.connected
+        ? (appState.deviceName || 'Yamaha Akku')
+        : 'Ohne aktive Verbindung';
+      document.getElementById('quickConnSub').textContent = appState.connected
+        ? `Verbunden (${appState.deviceMac}) · Auto-Connect gespeichert`
+        : 'Vorschau-Modus · Tippe unten zum Verbinden';
+      document.getElementById('quickDisconnectBtn').style.display = appState.connected ? 'block' : 'none';
+      document.getElementById('connQuickModal').classList.add('open');
+    }
+
+    function closeConnectionQuickModal() {
+      document.getElementById('connQuickModal').classList.remove('open');
+    }
+
+    // ===========================================================
+    // 7. UI RENDERERS (DASHBOARD, CELLS 1-10, BMS SYSTEM)
+    // ===========================================================
+    function renderAll() {
+      renderHeaderStatus();
+      renderDashboardTab();
+      renderCellsTab();
+      renderBmsSystemTab();
+      if (document.getElementById('serviceOverlay').classList.contains('open')) {
+        renderServiceLiveTelemetry();
+      }
+    }
+
+    function renderHeaderStatus() {
+      const chip = document.getElementById('headerConnChip');
+      const dot = document.getElementById('headerConnDot');
+      const lbl = document.getElementById('headerConnLabel');
+
+      if (appState.connected) {
+        chip.className = 'status-chip connected';
+        dot.style.background = '#30D158';
+        lbl.textContent = appState.deviceName || 'Yamaha Akku';
+      } else if (appState.previewWithoutBle) {
+        chip.className = 'status-chip preview';
+        dot.style.background = '#FF9F0A';
+        lbl.textContent = 'Ohne Verbindung';
+      } else {
+        chip.className = 'status-chip';
+        dot.style.background = '#FF453A';
+        lbl.textContent = 'Getrennt';
+      }
+    }
+
+    function renderDashboardTab() {
+      // Hero Stage Status
+      const sDot = document.getElementById('stageStatusDot');
+      const sTxt = document.getElementById('stageStatusText');
+      if (appState.connected) {
+        sDot.style.background = '#30D158';
+        sTxt.textContent = `${appState.deviceName || 'Yamaha Akku'} · Live`;
+        sTxt.style.color = '#30D158';
+      } else {
+        sDot.style.background = '#FF9F0A';
+        sTxt.textContent = 'Vorschau (Nicht verbunden)';
+        sTxt.style.color = '#FF9F0A';
+      }
+
+      const soc = Math.min(100, Math.max(0, appState.rsoc));
+      const estWh = Math.round((soc / 100.0) * 400);
+      document.getElementById('stageHeroSoc').textContent = `${soc} %`;
+      document.getElementById('stageHeroWh').textContent = `${estWh} Wh`;
+
+      // Yamaha PW-SE (400 Wh) Range calculated from Battery %
+      const ym = YAMAHA_PW_SE_MODES[appState.yamahaMode] || YAMAHA_PW_SE_MODES.STD;
+      Object.keys(YAMAHA_PW_SE_MODES).forEach(k => {
+        const btn = document.getElementById('ymBtn' + k);
+        if (btn) btn.className = 'yamaha-seg-btn ' + (k === appState.yamahaMode ? 'active' : '');
+      });
+
+      const rangeKm = (soc / 100.0) * ym.fullRangeKm;
+      document.getElementById('yamahaRangeKm').textContent = fmtDec(rangeKm, 1);
+      document.getElementById('yamahaAssistBadge').textContent = `${ym.assistPct} % Support`;
+      document.getElementById('yamahaWhKmSub').textContent = `Ø ${fmtDec(ym.whPerKm, 1)} Wh/km · 100% = ${ym.fullRangeKm} km`;
+
+      // Tile 1: Ladestand (%) + Ah below
+      document.getElementById('cardLevelValue').textContent = `${soc} %`;
+      const barEl = document.getElementById('cardLevelBar');
+      barEl.style.width = `${soc}%`;
+      barEl.style.background = soc > 25 ? '#30D158' : (soc > 12 ? '#FF9F0A' : '#FF453A');
+      document.getElementById('cardLevelSub').textContent = `${fmtDec(appState.residualCapacity, 1)} / ${fmtDec(appState.nominalCapacity, 1)} Ah`;
+
+      // Tile 2: Strom (A) & Last (W)
+      const cur = appState.current;
+      const watts = Math.round(appState.totalVoltage * cur);
+      document.getElementById('cardCurrentValue').textContent = `${cur > 0.05 ? '+' : ''}${fmtDec(cur, 1)} A`;
+      const wattEl = document.getElementById('cardWattValue');
+      const stateEl = document.getElementById('cardCurrentState');
+
+      if (Math.abs(cur) < 0.12) {
+        wattEl.textContent = '0 W';
+        wattEl.style.color = '#AEAEB2';
+        stateEl.textContent = 'Standby';
+        stateEl.style.color = '#8E8E93';
+      } else if (cur < 0) {
+        wattEl.textContent = `${Math.abs(watts)} W`;
+        wattEl.style.color = '#FF9F0A';
+        stateEl.textContent = 'Entladung';
+        stateEl.style.color = '#FF9F0A';
+      } else {
+        wattEl.textContent = `+${watts} W`;
+        wattEl.style.color = '#30D158';
+        stateEl.textContent = 'Ladung';
+        stateEl.style.color = '#30D158';
+      }
+
+      // Tile 3: Gesamtspannung
+      document.getElementById('cardVoltageValue').textContent = `${fmtDec(appState.totalVoltage, 2)} V`;
+      const avgCellV = appState.cellCount > 0 ? (appState.totalVoltage / appState.cellCount) : (appState.totalVoltage / 10);
+      document.getElementById('cardVoltageSub').textContent = `${appState.cellCount}S Pack · Ø ${fmtDec(avgCellV, 3)} V`;
+
+      // Tile 4: Beide Temperatursensoren (1. MOSFET & 2. Zellen)
+      const tMos = appState.ntcTemps[0] !== undefined ? appState.ntcTemps[0] : null;
+      const tCel = appState.ntcTemps[1] !== undefined ? appState.ntcTemps[1] : (tMos !== null ? tMos : null);
+
+      const mosEl = document.getElementById('tempMosfetVal');
+      const celEl = document.getElementById('tempCellsVal');
+
+      mosEl.textContent = tMos !== null ? `${fmtDec(tMos, 1)} °C` : '-- °C';
+      mosEl.style.color = (tMos !== null && tMos >= 55) ? '#FF453A' : ((tMos !== null && tMos >= 42) ? '#FF9F0A' : '#FFFFFF');
+
+      celEl.textContent = tCel !== null ? `${fmtDec(tCel, 1)} °C` : '-- °C';
+      celEl.style.color = (tCel !== null && tCel >= 50) ? '#FF453A' : ((tCel !== null && tCel >= 38) ? '#FF9F0A' : '#FFFFFF');
+    }
+
+    function renderCellsTab() {
+      const cells = appState.cellVoltagesMv;
+      if (!cells || cells.length === 0) return;
+
+      let minMv = cells[0], maxMv = cells[0], sumMv = 0, minIdx = 0, maxIdx = 0;
+      cells.forEach((mv, idx) => {
+        sumMv += mv;
+        if (mv < minMv) { minMv = mv; minIdx = idx; }
+        if (mv > maxMv) { maxMv = mv; maxIdx = idx; }
+      });
+
+      const avgMv = Math.round(sumMv / cells.length);
+      const deltaMv = maxMv - minMv;
+
+      document.getElementById('cellDeltaMv').textContent = deltaMv;
+      document.getElementById('cellAvgVolt').innerHTML = `${fmtDec(avgMv / 1000, 3)} <span style="font-size:0.82rem; font-weight:600; color:#8E8E93;">V</span>`;
+      document.getElementById('cellMaxVolt').textContent = `${fmtDec(maxMv / 1000, 3)} V (#${maxIdx + 1})`;
+      document.getElementById('cellMinVolt').textContent = `${fmtDec(minMv / 1000, 3)} V (#${minIdx + 1})`;
+
+      const badge = document.getElementById('imbalanceHealthBadge');
+      if (deltaMv <= 15) {
+        badge.textContent = 'Optimal (<15 mV)';
+        badge.style.background = 'rgba(48, 209, 88, 0.16)';
+        badge.style.color = '#30D158';
+      } else if (deltaMv <= 45) {
+        badge.textContent = 'Normal';
+        badge.style.background = 'rgba(255, 159, 10, 0.16)';
+        badge.style.color = '#FF9F0A';
+      } else {
+        badge.textContent = 'Drift Prüfen';
+        badge.style.background = 'rgba(255, 69, 58, 0.18)';
+        badge.style.color = '#FF453A';
+      }
+
+      const eqEl = document.getElementById('equalizer10Container');
+      let activeBalCount = 0;
+      if (eqEl) {
+        eqEl.innerHTML = cells.map((mv, idx) => {
+          const isMax = idx === maxIdx && deltaMv > 2;
+          const isMin = idx === minIdx && deltaMv > 2;
+          const isBal = (appState.balanceMaskLow & (1 << idx)) !== 0;
+          if (isBal) activeBalCount++;
+
+          const pct = Math.min(100, Math.max(12, ((mv - 3000) / 1200) * 100));
+          const color = isMax ? '#FF9F0A' : (isMin ? '#0A84FF' : '#30D158');
+          return `
+            <div class="eq-col">
+              <div class="eq-track">
+                <div class="eq-fill" style="height:${pct.toFixed(0)}%; background:${color};"></div>
+              </div>
+              <span class="eq-label" style="color:${isMax ? '#FF9F0A' : (isMin ? '#0A84FF' : '#8E8E93')};">${idx + 1}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('activeBalancerSummary').textContent = activeBalCount > 0
+        ? `Balancer: ${activeBalCount} aktiv`
+        : 'Balancer: Standby';
+
+      const listEl = document.getElementById('cellsListContainer');
+      if (listEl) {
+        listEl.innerHTML = cells.map((mv, idx) => {
+          const voltStr = fmtDec(mv / 1000, 3);
+          const diffMv = mv - avgMv;
+          const diffStr = (diffMv >= 0 ? `+${diffMv}` : `${diffMv}`) + ' mV';
+          const isMax = idx === maxIdx && deltaMv > 2;
+          const isMin = idx === minIdx && deltaMv > 2;
+          const isBal = (appState.balanceMaskLow & (1 << idx)) !== 0;
+          const pct = Math.min(100, Math.max(6, ((mv - 3000) / 1200) * 100));
+          const barColor = isMax ? '#FF9F0A' : (isMin ? '#0A84FF' : '#30D158');
+
+          return `
+            <div class="cell-list-item">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="cell-num-badge" style="color:${isMax ? '#FF9F0A' : (isMin ? '#0A84FF' : '#F5F5F7')};">
+                  ${idx + 1}
+                </div>
+                <div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:0.9rem; font-weight:600; color:#FFFFFF;">Zelle ${idx + 1}</span>
+                    ${isMax ? `<span style="font-size:0.68rem; font-weight:700; padding:1px 6px; border-radius:5px; background:rgba(255,159,10,0.18); color:#FF9F0A;">Max</span>` : ''}
+                    ${isMin ? `<span style="font-size:0.68rem; font-weight:700; padding:1px 6px; border-radius:5px; background:rgba(10,132,255,0.18); color:#0A84FF;">Min</span>` : ''}
+                    ${isBal ? `<span style="font-size:0.68rem; font-weight:700; padding:1px 6px; border-radius:5px; background:rgba(48,209,88,0.18); color:#30D158;">Balanciert</span>` : ''}
+                  </div>
+                  <div style="width:120px; height:4px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden; margin-top:6px;">
+                    <div style="height:100%; width:${pct.toFixed(0)}%; background:${barColor}; border-radius:999px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tabular-nums" style="text-align:right;">
+                <div style="font-size:0.98rem; font-weight:700; color:#FFFFFF;">${voltStr} V</div>
+                <div style="font-size:0.75rem; color:#8E8E93; margin-top:1px;">${mv} mV · <span style="color:${Math.abs(diffMv) > 15 ? '#FF9F0A' : '#8E8E93'};">${diffStr}</span></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderBmsSystemTab() {
+      document.getElementById('bmsHwVersionText').textContent = `Modell: ${appState.hardwareModel} · SW v${appState.softwareVersion}`;
+      document.getElementById('bmsCycleCountBadge').textContent = `${appState.cycleCount} Zyklen`;
+
+      const chgTxt = document.getElementById('chgMosStateText');
+      const chgDot = document.getElementById('chgMosDot');
+      chgTxt.textContent = appState.chargeMosOn ? 'Aktiv' : 'Gesperrt';
+      chgTxt.style.color = appState.chargeMosOn ? '#30D158' : '#FF453A';
+      chgDot.style.background = appState.chargeMosOn ? '#30D158' : '#FF453A';
+
+      const dsgTxt = document.getElementById('dsgMosStateText');
+      const dsgDot = document.getElementById('dsgMosDot');
+      dsgTxt.textContent = appState.dischargeMosOn ? 'Aktiv' : 'Gesperrt';
+      dsgTxt.style.color = appState.dischargeMosOn ? '#30D158' : '#FF453A';
+      dsgDot.style.background = appState.dischargeMosOn ? '#30D158' : '#FF453A';
+
+      const mask = appState.protectionMask;
+      const protBadge = document.getElementById('protHexBadge');
+      if (mask === 0) {
+        protBadge.textContent = 'Keine Fehler (OK)';
+        protBadge.style.color = '#30D158';
+      } else if ((mask & (1 << 12)) !== 0 && (mask & ~(1 << 12)) === 0) {
+        protBadge.textContent = 'Software-Sperre aktiv';
+        protBadge.style.color = '#FF9F0A';
+      } else {
+        protBadge.textContent = `Schutz aktiv (0x${mask.toString(16).toUpperCase()})`;
+        protBadge.style.color = '#FF453A';
+      }
+
+      const grid = document.getElementById('protectionFlagsGrid');
+      if (grid) {
+        grid.innerHTML = CORE_PROTECTIONS.map(item => {
+          const trig = item.bits.some(b => (mask & (1 << b)) !== 0);
+          return `
+            <div style="display:flex; align-items:center; gap:9px; background:rgba(0,0,0,0.32); border:1px solid ${trig ? 'rgba(255,69,58,0.55)' : 'rgba(255,255,255,0.045)'}; border-radius:12px; padding:11px 12px; font-size:0.79rem;">
+              <span style="width:8px; height:8px; border-radius:999px; background:${trig ? '#FF453A' : '#30D158'}; flex-shrink:0;"></span>
+              <span style="color:${trig ? '#FF453A' : '#E5E5EA'}; font-weight:600;">${item.label}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ===========================================================
+    // 8. PASSWORD-PROTECTED SERVICE MENU & EEPROM READ/WRITE
+    // ===========================================================
+    function openServicePasswordModal() {
+      const inp = document.getElementById('servicePwInput');
+      const err = document.getElementById('servicePwError');
+      inp.value = '';
+      err.style.display = 'none';
+      document.getElementById('servicePwModal').classList.add('open');
+      setTimeout(() => inp.focus(), 120);
+    }
+
+    function closeServicePasswordModal() {
+      document.getElementById('servicePwModal').classList.remove('open');
+    }
+
+    function submitServicePassword() {
+      const val = (document.getElementById('servicePwInput').value || '').trim();
+      if (val.toLowerCase() === 'service') {
+        closeServicePasswordModal();
+        openServiceOverlay();
+      } else {
+        document.getElementById('servicePwError').style.display = 'block';
+      }
+    }
+
+    function openServiceOverlay() {
+      document.getElementById('serviceOverlay').classList.add('open');
+      renderServiceLiveTelemetry();
+      renderEepromForm();
+    }
+
+    function closeServiceOverlay() {
+      document.getElementById('serviceOverlay').classList.remove('open');
+      appState.eepromPausedPolling = false;
+    }
+
+    function renderServiceLiveTelemetry() {
+      const cells = appState.cellVoltagesMv || [];
+      const minMv = cells.length ? Math.min(...cells) : 0;
+      const maxMv = cells.length ? Math.max(...cells) : 0;
+      const avgMv = cells.length ? Math.round(cells.reduce((a, b) => a + b, 0) / cells.length) : 0;
+      const watts = (appState.totalVoltage * appState.current).toFixed(1).replace('.', ',');
+      const remWh = (appState.residualCapacity * 36.0).toFixed(1).replace('.', ',');
+      const tMos = appState.ntcTemps[0] !== undefined ? `${fmtDec(appState.ntcTemps[0], 1)} °C` : '--';
+      const tCel = appState.ntcTemps[1] !== undefined ? `${fmtDec(appState.ntcTemps[1], 1)} °C` : '--';
+
+      const items = [
+        ['Gesamtspannung', `${fmtDec(appState.totalVoltage, 2)} V`],
+        ['Stromfluss', `${fmtDec(appState.current, 2)} A`],
+        ['Momentanleistung', `${watts} W`],
+        ['Relativer SoC', `${appState.rsoc} %`],
+        ['Restkapazität', `${fmtDec(appState.residualCapacity, 2)} Ah`],
+        ['Nennkapazität', `${fmtDec(appState.nominalCapacity, 2)} Ah`],
+        ['Energieinhalt (36V)', `${remWh} Wh`],
+        ['Ladezyklen', `${appState.cycleCount}`],
+        ['Sensor 1 (MOSFET)', tMos],
+        ['Sensor 2 (Zellen)', tCel],
+        ['Zell-Minimum', `${minMv} mV`],
+        ['Zell-Maximum', `${maxMv} mV`],
+        ['Zell-Schnitt / ΔV', `${avgMv} / ${maxMv - minMv} mV`],
+        ['Zellen in Serie', `${appState.cellCount}S`],
+        ['BMS Modell (0x05)', appState.hardwareModel],
+        ['Firmware / Datum', `v${appState.softwareVersion} · ${appState.productionDate}`],
+        ['FET-Statusbyte', `0x${appState.fetMask.toString(16).padStart(2, '0').toUpperCase()}`],
+        ['Balancer-Bitmaske', `0b${appState.balanceMaskLow.toString(2).padStart(10, '0')}`]
+      ];
+
+      document.getElementById('serviceFullTelemetryGrid').innerHTML = items.map(([k, v]) => `
+        <div class="kv-box">
+          <div class="kv-label">${k}</div>
+          <div class="kv-val">${v}</div>
+        </div>
+      `).join('');
+
+      const mask = appState.protectionMask;
+      document.getElementById('serviceProtHex').textContent = `Maske: 0x${mask.toString(16).padStart(4, '0').toUpperCase()}`;
+      document.getElementById('serviceAllProtGrid').innerHTML = ALL_13_PROTECTION_LABELS.map((lbl, bit) => {
+        const trig = (mask & (1 << bit)) !== 0;
+        return `
+          <div style="display:flex; align-items:center; gap:7px; background:rgba(255,255,255,0.035); border:1px solid ${trig ? 'rgba(255,69,58,0.5)' : 'rgba(255,255,255,0.05)'}; border-radius:9px; padding:7px 9px; font-size:0.72rem;">
+            <span style="width:6px; height:6px; border-radius:999px; background:${trig ? '#FF453A' : '#30D158'}; flex-shrink:0;"></span>
+            <span style="color:${trig ? '#FF453A' : '#D1D1D6'}; font-weight:600;">${lbl}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function rawRegToUiValue(def, rawU16) {
+      const s16 = rawU16 > 32767 ? rawU16 - 65536 : rawU16;
+      switch (def.type) {
+        case 'cap_10mah': return +(rawU16 / 100.0).toFixed(2);
+        case 'uint_mv':   return rawU16;
+        case 'chg_10ma':  return +(Math.abs(s16) / 100.0).toFixed(1);
+        case 'dsg_10ma':  return +(Math.abs(s16) / 100.0).toFixed(1);
+        case 'temp_01k':  return Math.round((rawU16 - 2731) / 10.0);
+        default:          return rawU16;
+      }
+    }
+
+    function uiValueToRawReg(def, uiVal, prevRawU16) {
+      switch (def.type) {
+        case 'cap_10mah': return Math.round(uiVal * 100) & 0xFFFF;
+        case 'uint_mv':   return Math.round(uiVal) & 0xFFFF;
+        case 'chg_10ma':  return Math.round(Math.abs(uiVal) * 100) & 0xFFFF;
+        case 'dsg_10ma': {
+          // JBD stores DSGOC (0x29) as negative 10mA signed integer (e.g. -3000 for 30A); preserve board sign if already read
+          const prevSigned = prevRawU16 !== undefined ? (prevRawU16 > 32767 ? prevRawU16 - 65536 : prevRawU16) : -1;
+          const sign = prevSigned > 0 ? 1 : -1;
+          const signedVal = sign * Math.round(Math.abs(uiVal) * 100);
+          return signedVal & 0xFFFF;
+        }
+        case 'temp_01k':  return Math.round(2731 + uiVal * 10) & 0xFFFF;
+        default:          return Math.round(uiVal) & 0xFFFF;
+      }
+    }
+
+    function renderEepromForm() {
+      const container = document.getElementById('eepromParamsForm');
+      if (!container) return;
+
+      container.innerHTML = EEPROM_PARAM_DEFS.map(def => {
+        const val = appState.eepromUiValues[def.key] !== undefined ? appState.eepromUiValues[def.key] : def.defaultUi;
+        return `
+          <div class="param-row">
+            <div>
+              <div style="font-size:0.84rem; font-weight:600; color:#FFFFFF;">${def.label}</div>
+              <div style="font-size:0.7rem; color:#8E8E93; margin-top:1px;">${def.sub} · [${def.min}..${def.max} ${def.unit}]</div>
+            </div>
+            <div class="param-input-wrap">
+              <input
+                id="eepInput_${def.key}"
+                type="number"
+                step="${def.step}"
+                min="${def.min}"
+                max="${def.max}"
+                value="${val}"
+                class="param-input"
+                ${!appState.eepromLoaded ? 'disabled' : ''}
+              />
+              <span class="param-unit">${def.unit}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const writeBtn = document.getElementById('btnWriteEeprom');
+      writeBtn.disabled = !appState.eepromLoaded;
+      writeBtn.style.opacity = appState.eepromLoaded ? '1' : '0.45';
+    }
+
+    function sendEepromAndWait(hexCmd, expectedReg, label, timeoutMs = 950) {
+      return new Promise((resolve) => {
+        pendingEepromReg = expectedReg;
+        const timer = setTimeout(() => {
+          if (pendingEepromResolver) {
+            pendingEepromResolver = null;
+            pendingEepromReg = null;
+            resolve(null);
+          }
+        }, timeoutMs);
+
+        pendingEepromResolver = (res) => {
+          clearTimeout(timer);
+          resolve(res);
+        };
+
+        sendRawHexToBms(hexCmd, label);
+      });
+    }
+
+    function setEepromBanner(text, tone = 'warn') {
+      const b = document.getElementById('eepromStatusBanner');
+      if (!b) return;
+      b.textContent = text;
+      if (tone === 'ok') {
+        b.style.background = 'rgba(48, 209, 88, 0.14)';
+        b.style.borderColor = 'rgba(48, 209, 88, 0.4)';
+        b.style.color = '#30D158';
+      } else if (tone === 'err') {
+        b.style.background = 'rgba(255, 69, 58, 0.15)';
+        b.style.borderColor = 'rgba(255, 69, 58, 0.45)';
+        b.style.color = '#FF453A';
+      } else {
+        b.style.background = 'rgba(255, 159, 10, 0.12)';
+        b.style.borderColor = 'rgba(255, 159, 10, 0.32)';
+        b.style.color = '#FF9F0A';
+      }
+    }
+
+    async function readAllEepromParameters() {
+      if (!appState.connected) {
+        // Offline preview mode: load realistic 10S defaults for inspection
+        EEPROM_PARAM_DEFS.forEach(def => {
+          appState.eepromUiValues[def.key] = def.defaultUi;
+          appState.eepromRawValues[def.key] = uiValueToRawReg(def, def.defaultUi, undefined);
+        });
+        appState.eepromLoaded = true;
+        renderEepromForm();
+        setEepromBanner('Vorschau-Werte geladen (ohne Bluetooth-Verbindung). Im verbundenen Zustand liest & schreibt dieses Menü echte EEPROM-Register.', 'ok');
+        return;
+      }
+
+      appState.eepromPausedPolling = true;
+      setEepromBanner('Entsperre JBD Factory-Mode (0x5678) & lese EEPROM-Register...', 'warn');
+
+      // Wait briefly so any in-flight telemetry frame finishes
+      await new Promise(r => setTimeout(r, 250));
+
+      const unlockCmd = buildJbdWriteU16Cmd(0x00, 0x5678); // DD 5A 00 02 56 78 FF 30 77
+      await sendEepromAndWait(unlockCmd, 0x00, 'EEPROM Unlock');
+
+      let readCount = 0;
+      for (const def of EEPROM_PARAM_DEFS) {
+        const cmd = buildJbdReadCmd(def.reg);
+        const resp = await sendEepromAndWait(cmd, def.reg, `Read 0x${def.reg.toString(16).toUpperCase()}`);
+        if (resp && resp.status === 0x00 && resp.payload && resp.payload.length >= 2) {
+          const raw = (resp.payload[0] << 8) | resp.payload[1];
+          appState.eepromRawValues[def.key] = raw;
+          appState.eepromUiValues[def.key] = rawRegToUiValue(def, raw);
+          readCount++;
+        }
+        await new Promise(r => setTimeout(r, 45));
+      }
+
+      // Close read-only factory session cleanly without clearing counters (0x0000)
+      const closeCmd = buildJbdWriteU16Cmd(0x01, 0x0000);
+      await sendEepromAndWait(closeCmd, 0x01, 'EEPROM Close');
+
+      appState.eepromPausedPolling = false;
+
+      if (readCount > 0) {
+        appState.eepromLoaded = true;
+        renderEepromForm();
+        setEepromBanner(`${readCount} von ${EEPROM_PARAM_DEFS.length} Parametern erfolgreich aus dem BMS gelesen.`, 'ok');
+      } else {
+        setEepromBanner('BMS hat auf den Factory-Mode nicht geantwortet (ggf. passwortgeschütztes BMS-Modul).', 'err');
+      }
+    }
+
+    async function writeChangedEepromParameters() {
+      if (!appState.eepromLoaded) return;
+
+      const changes = [];
+      for (const def of EEPROM_PARAM_DEFS) {
+        const el = document.getElementById('eepInput_' + def.key);
+        if (!el) continue;
+        const val = parseFloat(el.value);
+        if (Number.isNaN(val) || val < def.min || val > def.max) {
+          setEepromBanner(`Ungültiger Wert bei „${def.label}“ (erlaubt: ${def.min} bis ${def.max} ${def.unit}).`, 'err');
+          return;
+        }
+        const newRaw = uiValueToRawReg(def, val, appState.eepromRawValues[def.key]);
+        if (newRaw !== appState.eepromRawValues[def.key]) {
+          changes.push({ def, uiVal: val, newRaw });
+        }
+      }
+
+      if (changes.length === 0) {
+        setEepromBanner('Keine Parameter wurden verändert.', 'warn');
+        return;
+      }
+
+      const summary = changes.map(c => `• ${c.def.label}: ${c.uiVal} ${c.def.unit}`).join('\n');
+      if (!confirm(`Folgende ${changes.length} Änderung(en) dauerhaft ins JBD-BMS EEPROM schreiben?\n\n${summary}`)) {
+        return;
+      }
+
+      if (!appState.connected) {
+        changes.forEach(c => {
+          appState.eepromRawValues[c.def.key] = c.newRaw;
+          appState.eepromUiValues[c.def.key] = c.uiVal;
+        });
+        setEepromBanner(`Vorschau: ${changes.length} Änderung(en) übernommen (Akku aktuell nicht per BLE verbunden).`, 'ok');
+        return;
+      }
+
+      appState.eepromPausedPolling = true;
+      setEepromBanner(`Schreibe ${changes.length} Parameter ins BMS-EEPROM...`, 'warn');
+      await new Promise(r => setTimeout(r, 250));
+
+      const unlockCmd = buildJbdWriteU16Cmd(0x00, 0x5678);
+      await sendEepromAndWait(unlockCmd, 0x00, 'EEPROM Unlock');
+
+      let okWrites = 0;
+      for (const c of changes) {
+        const wrCmd = buildJbdWriteU16Cmd(c.def.reg, c.newRaw);
+        const resp = await sendEepromAndWait(wrCmd, c.def.reg, `Write 0x${c.def.reg.toString(16).toUpperCase()}`);
+        if (resp && resp.status === 0x00) {
+          appState.eepromRawValues[c.def.key] = c.newRaw;
+          appState.eepromUiValues[c.def.key] = c.uiVal;
+          okWrites++;
+        }
+        await new Promise(r => setTimeout(r, 65));
+      }
+
+      // Commit & Save to EEPROM permanently (0x2828)
+      const saveCmd = buildJbdWriteU16Cmd(0x01, 0x2828);
+      await sendEepromAndWait(saveCmd, 0x01, 'EEPROM Save 0x2828');
+
+      appState.eepromPausedPolling = false;
+
+      if (okWrites === changes.length) {
+        setEepromBanner(`Alle ${okWrites} Parameter erfolgreich im BMS-EEPROM gespeichert!`, 'ok');
+      } else {
+        setEepromBanner(`${okWrites} von ${changes.length} Parametern geschrieben · Bitte zur Kontrolle erneut auslesen.`, 'warn');
+      }
+    }
+
+    // Android hardware Back-button handler
+    window.handleAndroidBack = function() {
+      if (document.getElementById('serviceOverlay').classList.contains('open')) {
+        closeServiceOverlay();
+        return true;
+      }
+      if (document.getElementById('servicePwModal').classList.contains('open')) {
+        closeServicePasswordModal();
+        return true;
+      }
+      if (document.getElementById('connQuickModal').classList.contains('open')) {
+        closeConnectionQuickModal();
+        return true;
+      }
+      return false;
+    };
+
+    // ===========================================================
+    // 9. INITIALIZE APP
+    // ===========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      appendHexLog('SYS', 'DD A5 03 00 FF FD 77', 'JBD V4 Protokoll bereit');
+      if (isNativeBridge()) {
+        try {
+          const savedInfo = JSON.parse(window.NativeBle.getSavedDeviceJson());
+          appState.savedMac = savedInfo.savedMac || '';
+          appState.savedName = savedInfo.savedName || '';
+          appState.autoConnectArmed = !!savedInfo.autoConnect && !!appState.savedMac;
+        } catch (_) {}
+      }
+      renderSavedBatteryCard();
+      renderStartDeviceList();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
