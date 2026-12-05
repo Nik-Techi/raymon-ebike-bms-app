@@ -220,29 +220,29 @@ class MainActivity : Activity() {
             val rssi = res.rssi
 
             val serviceUuids = res.scanRecord?.serviceUuids?.map { it.uuid.toString().lowercase() } ?: emptyList()
+            val serviceDataUuids = res.scanRecord?.serviceData?.keys?.map { it.uuid.toString().lowercase() } ?: emptyList()
+            val allUuids = serviceUuids + serviceDataUuids
             val nameUpper = rawName.uppercase()
             val savedMac = prefs().getString(KEY_SAVED_MAC, "") ?: ""
 
-            val isBmsCandidate = address.equals(savedMac, ignoreCase = true) ||
-                serviceUuids.any { it.contains("ff00") || it.contains("ffe0") } ||
-                nameUpper.contains("JBD") ||
-                nameUpper.contains("BMS") ||
-                nameUpper.contains("YAMAHA") ||
-                nameUpper.contains("XIAOXIANG") ||
-                nameUpper.contains("SP10S") ||
-                nameUpper.contains("DP04") ||
-                nameUpper.contains("AP20") ||
-                nameUpper.contains("OVERKILL")
+            val jbdNamePrefixes = listOf(
+                "JBD", "BMS", "YAMAHA", "XIAOXIANG", "OVERKILL", "LLT",
+                "SP10", "SP12", "SP13", "SP14", "SP15", "SP16", "SP17",
+                "SP20", "SP22", "SP24", "DP04", "AP20", "AP21", "UP16"
+            )
 
-            // Show unnamed BLE beacons only if strong or carrying BMS UUID, keep list clean
-            if (rawName.isBlank() && !isBmsCandidate && rssi < -75) return
+            val isJbdBms = address.equals(savedMac, ignoreCase = true) ||
+                allUuids.any { it.contains("0000ff00") || it.contains("0000ffe0") } ||
+                jbdNamePrefixes.any { nameUpper.contains(it) }
+
+            // Strictly filter out all non-JBD Bluetooth devices
+            if (!isJbdBms) return
 
             val displayName = when {
                 address.equals(savedMac, ignoreCase = true) && !(prefs().getString(KEY_SAVED_NAME, "").isNullOrBlank()) ->
                     prefs().getString(KEY_SAVED_NAME, rawName) ?: rawName
                 rawName.isNotBlank() -> rawName
-                isBmsCandidate -> "JBD Smart BMS"
-                else -> "BLE Gerät"
+                else -> "JBD Smart BMS"
             }
 
             val devJson = JSONObject().apply {
@@ -250,7 +250,7 @@ class MainActivity : Activity() {
                 put("name", displayName)
                 put("rawName", rawName)
                 put("rssi", rssi)
-                put("isBmsCandidate", isBmsCandidate)
+                put("isBmsCandidate", true)
                 put("isSaved", address.equals(savedMac, ignoreCase = true))
             }
             evalJs("window.onNativeBleDeviceFound && window.onNativeBleDeviceFound($devJson);")

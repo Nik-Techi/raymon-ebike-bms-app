@@ -25,11 +25,12 @@ A clean, modern Android companion app for my **Raymon E-Nine TrailRay 9.0** e-bi
 
 ## Features
 
-- **Battery Picker & Auto-Connect:** Pick your Yamaha / JBD battery once on startup. The app remembers the MAC address and automatically reconnects whenever the battery is in range (with an option to continue offline without a connection).
-- **Dashboard with Original Bike:** Clean dark UI featuring the actual **Raymon E-Nine TrailRay 9.0** cutout instead of generic 3D graphics.
-- **Yamaha PW-SE (400 Wh) Range Estimator:** Live range estimate calculated from the real battery percentage across all four Yamaha assist modes (`ECO+`, `ECO`, `Standard`, `High`).
-- **Live Telemetry Grid:** State of charge (`%` and `Ah`), current & load (`A` and `W`), total pack voltage (`V`), and both temperature sensors (**1. MOSFET** and **2. Cells**).
+- **JBD-Only BLE Picker & Auto-Connect:** Strictly filters Bluetooth LE scans to genuine JBD Smart BMS modules (`0xFF00` / `0xFFE0`), remembers the MAC address after first pairing, and reconnects automatically when in range.
+- **Minimalist Dark UI with Raymon Orange Accents:** Clean monochrome dark interface featuring the original **Raymon E-Nine TrailRay 9.0** cutout without redundant labels or visual clutter.
+- **Yamaha PW-SE Range Estimator:** Live range estimate calculated from the real battery percentage across all four Yamaha assist modes (`ECO+`, `ECO`, `Standard`, `High`).
+- **Live Telemetry Grid:** State of charge (`%` and `Ah`), equally sized current & power (`A` and `W`), centered pack voltage (`V`), and both temperature sensors (**1. MOSFET** and **2. Cells**).
 - **Cells 1–10 Monitor:** Real-time per-cell voltage list, bar equalizer, min/max/average, cell delta (`ΔV` in `mV`), and active balancer indicator.
+- **Bilingual (Deutsch / English):** Built-in language switcher right inside the BMS System tab.
 - **BMS System & Hidden Service Menu:**
   - Lock / unlock Charge & Discharge MOSFETs (`0xE1`), cycle counter, compact protection flags, and live BLE hex log.
   - Password-protected **Service** menu (`service`) showing all raw BMS registers, all 13 protection bits, and a JBD **EEPROM parameter editor** (`0x5678` / `0x2828`) to read and adjust limits like overcurrent, cell voltage cutoffs, and temperature thresholds.
